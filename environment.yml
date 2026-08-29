@@ -1,0 +1,11 @@
+name: flow-driving-tutorial
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pytorch>=2.1
+  - numpy>=1.24
+  - matplotlib>=3.7
+  - pytest>=7.4
+  - pip
