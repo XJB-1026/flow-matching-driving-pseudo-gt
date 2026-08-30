@@ -1,0 +1,15 @@
+name: flow-matching-driving-gpu
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy=2.2
+  # Avoid loading two incompatible MKL runtimes when the PyTorch wheel and
+  # NumPy coexist on Windows.
+  - libblas=*=*openblas
+  - matplotlib=3.10
+  - pytest=9.0
+  - pip:
+      - --index-url https://download.pytorch.org/whl/cu128
+      - torch==2.11.0

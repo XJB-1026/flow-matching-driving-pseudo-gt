@@ -24,5 +24,6 @@ reference/
 *.pt
 *.pth
 *.ckpt
+!artifacts/latest/checkpoints/latest_best.pt
 Thumbs.db
 .DS_Store
