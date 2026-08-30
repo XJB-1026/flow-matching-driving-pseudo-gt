@@ -530,12 +530,12 @@ def _plot_trajectory_comparison(
     latest_title: str = "Latest: ranked safety loss",
 ) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(20, 7.5))
-    for axis, path, title in (
+    for axis, path, panel_title in (
         (axes[0], baseline_path, baseline_title),
         (axes[1], latest_path, latest_title),
     ):
         axis.imshow(mpimg.imread(path))
-        axis.set_title(title, fontsize=13)
+        axis.set_title(panel_title, fontsize=13)
         axis.axis("off")
     fig.suptitle(title, fontsize=15)
     output_path.parent.mkdir(parents=True, exist_ok=True)
