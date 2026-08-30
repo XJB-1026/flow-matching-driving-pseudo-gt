@@ -1,0 +1,74 @@
+{
+  "schema_version": "model-generation-study.v1",
+  "created_at_utc": "2026-08-30T01:21:03.960794+00:00",
+  "training_source": {
+    "commit": "73c3a07b1472eb79da5ddbbff39d094de6a776f9",
+    "branch": "main",
+    "dirty_at_start": false
+  },
+  "artifact_source": {
+    "commit": "4040773e4017b23e41b72b38781ad445a1b2c3bd",
+    "branch": "main",
+    "dirty_at_start": false
+  },
+  "environment": {
+    "python": "3.10.21",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch": "2.11.0+cu128",
+    "cuda_runtime": "12.8",
+    "cuda_available": true,
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "numpy": "2.2.6",
+    "matplotlib": "3.10.9"
+  },
+  "study": {
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "test_seed": 20260831,
+    "test_size": 256,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "baseline": {
+      "epochs": 6,
+      "train_size": 128,
+      "val_size": 48,
+      "hidden_dim": 32,
+      "parameters": 72579
+    },
+    "latest": {
+      "epochs": 20,
+      "train_size": 512,
+      "val_size": 128,
+      "hidden_dim": 64,
+      "parameters": 269731
+    },
+    "data_config": {
+      "history_steps": 8,
+      "future_steps": 30,
+      "num_neighbors": 3,
+      "state_dim": 8,
+      "map_lanes": 3,
+      "map_points": 80,
+      "map_feature_dim": 10,
+      "dt": 0.1,
+      "wheelbase": 3.089,
+      "lane_width": 3.6,
+      "reference_length": 35.0
+    }
+  },
+  "execution": {
+    "training_runtime_seconds": 235.23773130000336,
+    "artifact_regeneration_seconds": 8.995804200007115,
+    "reused_existing_runs_for_artifacts": true
+  },
+  "published_model": {
+    "seed": 7,
+    "checkpoint_epoch": 11,
+    "sha256": "de87ace0989c2628ce0b5e8db881fc9d82b6ebb6ba2687b4a6713c6e4b457a0e",
+    "path": "artifacts/latest/checkpoints/latest_best.pt"
+  }
+}

@@ -654,7 +654,7 @@ def _publish_artifacts(
 
     _write_records_csv(records, metric_dir / "per_seed_metrics.csv")
     (metric_dir / "summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     _plot_metric_comparison(summary, figure_dir / "metric_comparison.png")
@@ -698,7 +698,7 @@ def _publish_artifacts(
         ],
     }
     (artifact_dir / "run_manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2),
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     _write_model_card(
@@ -774,6 +774,9 @@ def main() -> None:
             },
             "data_config": asdict(data_config),
             "model_config": asdict(model_config),
+        },
+        "execution": {
+            "reused_existing_runs": args.reuse_existing,
             "runtime_seconds": time.perf_counter() - started,
         },
     }

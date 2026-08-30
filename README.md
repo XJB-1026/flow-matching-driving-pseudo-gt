@@ -81,10 +81,23 @@ pip install -r requirements.txt
 
 ### Conda
 
+CPU 教学环境：
+
 ```bash
 conda env create -f environment.yml
 conda activate flow-driving-tutorial
 ```
+
+Windows + NVIDIA GPU 环境（Conda prefix 和全部依赖实际落在 D 盘）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/setup_conda_gpu.ps1
+```
+
+默认位置是 `D:\conda-envs\flow-matching-driving-pseudo-gt`。脚本使用
+`environment-gpu.yml` 安装 PyTorch 2.11 + CUDA 12.8，并同时验证 NumPy
+矩阵乘法、CUDA kernel 与真实设备名称。RTX 50 系列环境固定使用 OpenBLAS，
+避免 Windows 下 PyTorch wheel 与 NumPy 同时加载不兼容 MKL runtime。
 
 验证环境：
 
@@ -182,6 +195,45 @@ python evaluate.py \
   --output outputs/quick_run/test_scene.png
 ```
 
+### 最新模型：自动训练、复评与可视化
+
+下面的单条命令会自动训练 3 个 paired seeds 的 compact baseline 与
+full-budget model，共 6 个模型；训练结束后继续在同一未见测试集上复评，并生成
+训练动态、指标对比、同场景轨迹对比、模型卡、运行血缘和精选 checkpoint：
+
+```powershell
+conda run --no-capture-output --prefix D:\conda-envs\flow-matching-driving-pseudo-gt `
+  python -u run_model_scaling_study.py --device cuda
+```
+
+本次实跑把 compact 配置（72,579 参数、128 个训练场景、6 epochs）与当前
+full-budget 配置（269,731 参数、512 个训练场景、20 epochs）对比。所有模型在
+固定的 256 场景测试集上复评，表中为 3 seeds 的 mean；这是一组**模型代际与
+训练预算对比**，不是把收益归因于某一个超参数的单变量消融。
+
+| 指标 | Compact baseline | Latest full-budget | 变化 |
+|---|---:|---:|---:|
+| Final ADE | 1.2141 m | 0.6015 m | **降低 50.45%** |
+| 候选可行率 | 57.94% | 68.23% | **提高 10.29 pp** |
+| 平均碰撞成本 | 0.4069 | 0.2190 | **降低 46.17%** |
+| 平均红灯成本 | 2.7846 | 0.0312 | **降低 98.88%** |
+| Min-candidate ADE | 0.3698 m | 0.2884 m | **降低 22.02%** |
+| 平均冲突成本 | 0.0834 | 0.0855 | 退化 2.45% |
+| 紧急停车率 | 2.60% | 15.62% | 退化 13.02 pp |
+| Oracle selected-unsafe | 0.00% | 0.00% | 持平 |
+
+![三 seed 模型代际指标对比](artifacts/latest/figures/metric_comparison.png)
+
+![训练动态](artifacts/latest/figures/training_dynamics.png)
+
+![同一未见路口场景的轨迹与风险诊断对比](artifacts/latest/figures/trajectory_comparison.png)
+
+完整 mean/std、paired CI、选择规则、限制和 SHA-256 见
+[`artifacts/latest/MODEL_CARD.md`](artifacts/latest/MODEL_CARD.md)。可直接加载的
+精选权重位于 [`artifacts/latest/checkpoints/latest_best.pt`](artifacts/latest/checkpoints/latest_best.pt)。
+强 safety-loss 配方在探索实验中虽然降低了部分风险成本，但多 seed 下出现
+精度、可行率和紧急停车回退，因此没有被包装成“最新模型提升”。
+
 ---
 
 ## 4. 项目结构
@@ -191,6 +243,11 @@ flow-matching-driving-pseudo-gt/
 ├── generate_pseudo_gt.py            # pseudo-GT 生成与 smoke-load CLI
 ├── train.py                         # 完整训练入口
 ├── evaluate.py                      # 加载 checkpoint 评估
+├── run_training_study.py            # 匹配安全权重消融与多 seed 汇总
+├── run_model_scaling_study.py       # 模型代际训练、复评和自动可视化
+├── environment-gpu.yml              # CUDA 12.8 GPU 环境
+├── scripts/setup_conda_gpu.ps1      # D 盘 Conda 环境一键配置
+├── artifacts/latest/                # 精选 checkpoint、指标、模型卡与图片
 ├── inspect_project.py               # 一次前向过程的全部关键张量
 ├── demos/                           # 按知识顺序设计的学习脚本
 ├── src/
@@ -356,12 +413,14 @@ python -m compileall -q src
 python -m pytest -q
 ```
 
-发布前在 Python 3.10 / PyTorch 2.5 CPU 环境中的实际结果：
+本次发布前在 D 盘 Conda 环境（Python 3.10.21、PyTorch 2.11.0+cu128、
+RTX 5060 Laptop GPU）中的实际结果：
 
 | 检查 | 结果 |
 |---|---|
-| 全量 `pytest` | 32 passed |
+| 全量 `pytest` | 35 passed |
 | `compileall` | passed |
+| CUDA smoke | `sm_120` kernel 与 1024×1024 matmul passed |
 | pseudo-GT smoke | 8 场景、3 accepted、11 accepted candidates，六元组 loader 读取成功 |
 
 针对 pseudo-GT 的测试覆盖：

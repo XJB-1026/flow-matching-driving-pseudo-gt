@@ -212,7 +212,7 @@ def _publish(
 
     _write_records_csv(records, metrics / "per_seed_metrics.csv")
     (metrics / "summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     _plot_metric_comparison(
@@ -260,7 +260,7 @@ def _publish(
         "path": "artifacts/latest/checkpoints/latest_best.pt",
     }
     (root / "run_manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2),
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     _write_model_card(
@@ -338,6 +338,9 @@ def main() -> None:
                 "parameters": parameter_counts["latest"],
             },
             "data_config": asdict(data_config),
+        },
+        "execution": {
+            "reused_existing_runs": args.reuse_existing,
             "runtime_seconds": time.perf_counter() - started,
         },
     }

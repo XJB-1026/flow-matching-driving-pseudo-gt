@@ -1,0 +1,109 @@
+{
+  "seed_count": 3,
+  "metrics": {
+    "final_ade": {
+      "label": "Final ADE / m",
+      "lower_is_better": true,
+      "is_rate": false,
+      "baseline_mean": 1.2140883778532345,
+      "baseline_std": 0.033405656429282435,
+      "latest_mean": 0.6015478235979875,
+      "latest_std": 0.06477776642080091,
+      "latest_minus_baseline": -0.612540554255247,
+      "directional_improvement": 0.6125405542552471,
+      "directional_improvement_ci95": 0.23601724161950252,
+      "relative_improvement_percent": 50.452715422443006
+    },
+    "flow_feasible_rate": {
+      "label": "Candidate feasible rate",
+      "lower_is_better": false,
+      "is_rate": true,
+      "baseline_mean": 0.5794270833333334,
+      "baseline_std": 0.0319491691596744,
+      "latest_mean": 0.6822916666666666,
+      "latest_std": 0.032038593225856955,
+      "latest_minus_baseline": 0.10286458333333326,
+      "directional_improvement": 0.10286458333333333,
+      "directional_improvement_ci95": 0.08156691363894465,
+      "relative_improvement_percent": 17.75280898876403
+    },
+    "mean_collision_cost": {
+      "label": "Mean collision cost",
+      "lower_is_better": true,
+      "is_rate": false,
+      "baseline_mean": 0.40692742727696896,
+      "baseline_std": 0.12015687456406023,
+      "latest_mean": 0.21903950014772514,
+      "latest_std": 0.05827901302505997,
+      "latest_minus_baseline": -0.18788792712924382,
+      "directional_improvement": 0.18788792712924382,
+      "directional_improvement_ci95": 0.15429862780494,
+      "relative_improvement_percent": 46.172342912968794
+    },
+    "mean_conflict_cost": {
+      "label": "Mean conflict cost",
+      "lower_is_better": true,
+      "is_rate": false,
+      "baseline_mean": 0.08341187975990276,
+      "baseline_std": 0.017231256317672944,
+      "latest_mean": 0.08545415891179194,
+      "latest_std": 0.013693165560980483,
+      "latest_minus_baseline": 0.002042279151889176,
+      "directional_improvement": -0.002042279151889185,
+      "directional_improvement_ci95": 0.008809995570621607,
+      "relative_improvement_percent": -2.4484271997799136
+    },
+    "mean_red_light_cost": {
+      "label": "Mean red-light cost",
+      "lower_is_better": true,
+      "is_rate": false,
+      "baseline_mean": 2.7845609535773597,
+      "baseline_std": 0.5536021079214836,
+      "latest_mean": 0.031190582217580715,
+      "latest_std": 0.02597361758574026,
+      "latest_minus_baseline": -2.753370371359779,
+      "directional_improvement": 2.753370371359779,
+      "directional_improvement_ci95": 1.3115634318793443,
+      "relative_improvement_percent": 98.87987432354426
+    },
+    "emergency_stop_rate": {
+      "label": "Emergency-stop rate",
+      "lower_is_better": true,
+      "is_rate": true,
+      "baseline_mean": 0.026041666666666668,
+      "baseline_std": 0.004510548978043951,
+      "latest_mean": 0.15625,
+      "latest_std": 0.028168369339562415,
+      "latest_minus_baseline": 0.13020833333333334,
+      "directional_improvement": -0.13020833333333334,
+      "directional_improvement_ci95": 0.07348088013039455,
+      "relative_improvement_percent": -500.0
+    },
+    "min_candidate_ade": {
+      "label": "Min-candidate ADE / m",
+      "lower_is_better": true,
+      "is_rate": false,
+      "baseline_mean": 0.3697582098344962,
+      "baseline_std": 0.038296071846780924,
+      "latest_mean": 0.2883533847828706,
+      "latest_std": 0.02039818967721096,
+      "latest_minus_baseline": -0.0814048250516256,
+      "directional_improvement": 0.08140482505162557,
+      "directional_improvement_ci95": 0.07380005848960784,
+      "relative_improvement_percent": 22.015691034436372
+    },
+    "oracle_selected_unsafe_rate": {
+      "label": "Oracle selected-unsafe rate",
+      "lower_is_better": true,
+      "is_rate": true,
+      "baseline_mean": 0.0,
+      "baseline_std": 0.0,
+      "latest_mean": 0.0,
+      "latest_std": 0.0,
+      "latest_minus_baseline": 0.0,
+      "directional_improvement": 0.0,
+      "directional_improvement_ci95": 0.0,
+      "relative_improvement_percent": null
+    }
+  }
+}
