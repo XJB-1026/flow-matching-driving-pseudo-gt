@@ -424,7 +424,13 @@ def _write_records_csv(records: list[dict[str, Any]], path: Path) -> None:
             )
 
 
-def _plot_metric_comparison(summary: dict[str, Any], path: Path) -> None:
+def _plot_metric_comparison(
+    summary: dict[str, Any],
+    path: Path,
+    *,
+    title: str | None = None,
+    variant_labels: tuple[str, str] = ("baseline", "latest"),
+) -> None:
     colours = ("#8795a1", "#0072B2")
     fig, axes = plt.subplots(2, 4, figsize=(15.5, 7.5))
     for axis, (key, label, _, is_rate) in zip(axes.flat, METRIC_SPECS):
@@ -435,7 +441,7 @@ def _plot_metric_comparison(summary: dict[str, Any], path: Path) -> None:
             values = values * 100.0
             errors = errors * 100.0
         bars = axis.bar(
-            ["baseline", "latest"],
+            list(variant_labels),
             values,
             yerr=errors,
             capsize=4,
@@ -456,7 +462,11 @@ def _plot_metric_comparison(summary: dict[str, Any], path: Path) -> None:
                 fontsize=8,
             )
     fig.suptitle(
-        f"Matched safety-aware training study (mean ± std, n={summary['seed_count']} seeds)"
+        title
+        or (
+            "Matched safety-aware training study "
+            f"(mean ± std, n={summary['seed_count']} seeds)"
+        )
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
@@ -468,8 +478,12 @@ def _plot_training_dynamics(
     histories: dict[tuple[str, int], list[dict[str, float]]],
     seeds: list[int],
     path: Path,
+    *,
+    title: str | None = None,
+    variant_labels: dict[str, str] | None = None,
 ) -> None:
     colours = {"baseline": "#8795a1", "latest": "#0072B2"}
+    labels = variant_labels or {"baseline": "baseline", "latest": "latest"}
     fig, axes = plt.subplots(2, 2, figsize=(12, 8))
     for axis, (metric, label, is_rate) in zip(axes.flat, TRAINING_PLOT_METRICS):
         for variant in VARIANTS:
@@ -487,7 +501,7 @@ def _plot_training_dynamics(
                 arrays *= 100.0
             centre = arrays.mean(axis=0)
             spread = arrays.std(axis=0, ddof=1) if len(seeds) > 1 else np.zeros_like(centre)
-            axis.plot(epochs, centre, label=variant, color=colours[variant])
+            axis.plot(epochs, centre, label=labels[variant], color=colours[variant])
             axis.fill_between(
                 epochs,
                 centre - spread,
@@ -499,7 +513,7 @@ def _plot_training_dynamics(
         axis.set_xlabel("epoch")
         axis.grid(alpha=0.25)
         axis.legend()
-    fig.suptitle(f"Training dynamics across {len(seeds)} matched seeds")
+    fig.suptitle(title or f"Training dynamics across {len(seeds)} matched seeds")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(path, dpi=180)
@@ -510,16 +524,20 @@ def _plot_trajectory_comparison(
     baseline_path: Path,
     latest_path: Path,
     output_path: Path,
+    *,
+    title: str = "Same held-out intersection scene and evaluation seed",
+    baseline_title: str = "Baseline: no safety loss",
+    latest_title: str = "Latest: ranked safety loss",
 ) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(20, 7.5))
     for axis, path, title in (
-        (axes[0], baseline_path, "Baseline: no safety loss"),
-        (axes[1], latest_path, "Latest: ranked safety loss"),
+        (axes[0], baseline_path, baseline_title),
+        (axes[1], latest_path, latest_title),
     ):
         axis.imshow(mpimg.imread(path))
         axis.set_title(title, fontsize=13)
         axis.axis("off")
-    fig.suptitle("Same held-out intersection scene and evaluation seed", fontsize=15)
+    fig.suptitle(title, fontsize=15)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(output_path, dpi=160, bbox_inches="tight")

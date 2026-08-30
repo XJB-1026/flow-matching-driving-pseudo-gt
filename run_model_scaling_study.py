@@ -215,11 +215,21 @@ def _publish(
         json.dumps(summary, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    _plot_metric_comparison(summary, figures / "metric_comparison.png")
+    _plot_metric_comparison(
+        summary,
+        figures / "metric_comparison.png",
+        title=(
+            "Compact vs full-budget model generation study "
+            f"(mean ± std, n={summary['seed_count']} seeds)"
+        ),
+        variant_labels=("compact", "full-budget"),
+    )
     _plot_training_dynamics(
         histories,
         sorted(args.seeds),
         figures / "training_dynamics.png",
+        title=f"Compact vs full-budget training dynamics ({len(args.seeds)} seeds)",
+        variant_labels={"baseline": "compact", "latest": "full-budget"},
     )
 
     champion = select_latest_champion(records)
@@ -236,6 +246,8 @@ def _publish(
         baseline_scene,
         latest_scene,
         figures / "trajectory_comparison.png",
+        baseline_title="Compact baseline",
+        latest_title="Latest full-budget model",
     )
 
     published = checkpoints / "latest_best.pt"
