@@ -127,6 +127,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--hidden-dim", type=int, default=64)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
+    parser.add_argument("--latest-collision-weight", type=float, default=0.25)
+    parser.add_argument("--latest-conflict-weight", type=float, default=0.20)
+    parser.add_argument("--latest-red-light-weight", type=float, default=0.0)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--visualize-every", type=int, default=5)
     parser.add_argument(
@@ -149,6 +152,13 @@ def _validate_args(args: argparse.Namespace) -> None:
     for name in ("epochs", "train_size", "val_size", "test_size", "batch_size"):
         if getattr(args, name) <= 0:
             raise ValueError(f"--{name.replace('_', '-')} must be positive")
+    for name in (
+        "latest_collision_weight",
+        "latest_conflict_weight",
+        "latest_red_light_weight",
+    ):
+        if getattr(args, name) < 0.0:
+            raise ValueError(f"--{name.replace('_', '-')} cannot be negative")
     if args.device.startswith("cuda") and not torch.cuda.is_available():
         raise RuntimeError(
             "CUDA was requested but torch.cuda.is_available() is false. "
@@ -199,7 +209,14 @@ def _train_config(
     variant: str,
     output_dir: Path,
 ) -> TrainConfig:
-    weights = VARIANTS[variant]
+    weights = (
+        VARIANTS["baseline"]
+        if variant == "baseline"
+        else {
+            "collision_weight": args.latest_collision_weight,
+            "conflict_weight": args.latest_conflict_weight,
+        }
+    )
     return TrainConfig(
         seed=seed,
         train_size=args.train_size,
@@ -208,6 +225,9 @@ def _train_config(
         epochs=args.epochs,
         learning_rate=args.learning_rate,
         diversity_weight=0.02,
+        red_light_weight=(
+            args.latest_red_light_weight if variant == "latest" else 0.0
+        ),
         collision_weight=weights["collision_weight"],
         conflict_weight=weights["conflict_weight"],
         safety_flow_steps=4,
@@ -558,8 +578,10 @@ def _write_model_card(
 ## 模型定位
 
 `latest_best.pt` 是合成 `ToyDataset` 上训练的安全感知 Anchor + Flow Matching
-轨迹模型。它与基线使用完全相同的数据、模型容量、优化器和规划预算；唯一
-训练差异是启用 `collision_weight=0.25` 与 `conflict_weight=0.20`。
+轨迹模型。它与基线使用完全相同的数据、模型容量、优化器和规划预算；训练
+差异仅为启用 `collision_weight={args.latest_collision_weight}`、
+`conflict_weight={args.latest_conflict_weight}` 与
+`red_light_weight={args.latest_red_light_weight}`。
 
 这是一组 **{len(args.seeds)} 个 paired seeds** 的匹配消融，所有 checkpoint 都在
 同一固定测试集（N={args.test_size}, test seed={args.test_seed}）上复评。表中为
@@ -579,7 +601,10 @@ mean ± sample std；变化的置信区间由 paired seed differences 计算。
 
 ```powershell
 conda run --no-capture-output --prefix D:\\conda-envs\\flow-matching-driving-pseudo-gt `
-  python run_training_study.py --device cuda
+  python run_training_study.py --device cuda `
+  --latest-collision-weight {args.latest_collision_weight} `
+  --latest-conflict-weight {args.latest_conflict_weight} `
+  --latest-red-light-weight {args.latest_red_light_weight}
 ```
 
 ## 适用边界
@@ -717,7 +742,18 @@ def main() -> None:
             "batch_size": args.batch_size,
             "hidden_dim": args.hidden_dim,
             "learning_rate": args.learning_rate,
-            "variants": VARIANTS,
+            "variants": {
+                "baseline": {
+                    "collision_weight": 0.0,
+                    "conflict_weight": 0.0,
+                    "red_light_weight": 0.0,
+                },
+                "latest": {
+                    "collision_weight": args.latest_collision_weight,
+                    "conflict_weight": args.latest_conflict_weight,
+                    "red_light_weight": args.latest_red_light_weight,
+                },
+            },
             "data_config": asdict(data_config),
             "model_config": asdict(model_config),
             "runtime_seconds": time.perf_counter() - started,
